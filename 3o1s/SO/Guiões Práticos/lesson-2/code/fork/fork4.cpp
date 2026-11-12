@@ -16,7 +16,7 @@ int main(void)
   if (ret == 0)
   {
     execl("./child", "./child", NULL);
-    printf("why doesn't this message show up?\n");
+    perror("If I showed up, something went wrong");
     return EXIT_FAILURE;
   }
   else
