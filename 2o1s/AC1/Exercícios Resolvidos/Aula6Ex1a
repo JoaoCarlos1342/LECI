@@ -1,0 +1,28 @@
+# O argumento da função é passado em $a0
+# O resultado é devolvido em $v0
+# Sub-rotina terminal: não devem ser usados registos $sx
+	
+strlen:
+        li      $t1, 0          # len = 0;
+while:
+        lb      $t0, 0($a0)     # lb $t0, 0($a0) -> carrega o byte apontado por $a0 (*s)
+        addiu   $a0, $a0, 1     # s++
+        beq     $t0, '\0', endw # beq $t0, '\0', endw -> se o carater for nulo, termina
+        addi    $t1, $t1, 1     # addi $t1, $t1, 1 -> len++;
+        j       while           # salta de volta para o início do ciclo
+endw:
+        move    $v0, $t1        # return len;
+        jr      $ra             # retorna à função chamadora
+        
+	.data
+        # (As suas variáveis de dados)
+
+        .text
+        .globl main     # Torna o main visível para o exceptions.s
+
+main:                   # Ponto de entrada obrigatório
+        # (O seu código assembly começa aqui)
+
+        # Terminar a execução de forma limpa
+        li      $v0, 10
+        syscall

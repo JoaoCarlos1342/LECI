@@ -1,0 +1,93 @@
+	.data
+str1:  	.asciiz "Introduza a base (x): "
+str2:  	.asciiz "Introduza o expoente (y): "
+str3:  	.asciiz "Resultado: "
+f_one:  .float 1.0
+
+	.text
+	.globl main
+
+main:
+    addiu   $sp, $sp, -4
+    sw      $ra, 0($sp)
+
+    la      $a0, str1
+    li      $v0, 4
+    syscall
+
+    li      $v0, 6
+    syscall
+    mov.s   $f12, $f0
+
+    la      $a0, str2
+    li      $v0, 4
+    syscall
+
+    li      $v0, 5
+    syscall
+    move    $a0, $v0
+
+    jal     xtoy
+
+    la      $a0, str3
+    li      $v0, 4
+    syscall
+
+    mov.s   $f12, $f0
+    li      $v0, 2
+    syscall
+
+    li      $v0, 0
+    lw      $ra, 0($sp)
+    addiu   $sp, $sp, 4
+    jr      $ra
+
+xtoy:
+    addiu   $sp, $sp, -20
+    sw      $ra, 0($sp)
+    sw      $s0, 4($sp)
+    sw      $s1, 8($sp)
+    s.s     $f20, 12($sp)
+    s.s     $f22, 16($sp)
+
+    move    $s0, $a0
+    mov.s   $f20, $f12
+
+    li      $s1, 0
+    la      $t0, f_one
+    l.s     $f22, 0($t0)
+
+for_xtoy:
+    move    $a0, $s0
+    jal     abs
+    bge     $s1, $v0, end_xtoy
+
+    blez    $s0, else_xtoy
+    mul.s   $f22, $f22, $f20
+    j       endif_xtoy
+
+else_xtoy:
+    div.s   $f22, $f22, $f20
+
+endif_xtoy:
+    addi    $s1, $s1, 1
+    j       for_xtoy
+
+end_xtoy:
+    mov.s   $f0, $f22
+
+    lw      $ra, 0($sp)
+    lw      $s0, 4($sp)
+    lw      $s1, 8($sp)
+    l.s     $f20, 12($sp)
+    l.s     $f22, 16($sp)
+    addiu   $sp, $sp, 20
+    jr      $ra
+
+abs:
+    bgez    $a0, end_abs
+    sub     $a0, $zero, $a0
+
+end_abs:
+    move    $v0, $a0
+    jr      $ra
