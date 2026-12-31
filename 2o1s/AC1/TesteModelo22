@@ -1,0 +1,52 @@
+# Mapa de registos (register map):
+# a  :	$f8
+# t  :	$f10
+# n  :	$s2
+# k  :	$s3
+# lg :	$f2
+# g  :	$f4
+# s  :	$f6
+
+
+	.data
+c1:     .float -1.2
+c2:     .float 3.7
+c3:     .float 0.6
+        .text
+        
+func2:
+	l.s	$f2, c1
+	l.s	$f4, c2
+	l.s	$f6, c3
+	li	$t0, 0
+	
+for:
+	bge	$t0, $a1, endfor
+	
+while
+	sub.s	$f8, $f4, $f2
+	c.le.s	$f8, $f12
+	bc1t	endw
+	
+	mov.s	$f2, $f4
+	sll	$t1, $t0, 2
+	addu	$t1, $a0, $t1
+	l.s	$f10, 0($t1)
+	add.s	$f8, $f4, $f10
+	div.s	$f4, $f8, $f12
+	j	while
+	
+endw:
+	add.s	$f6, $f6, $f4
+	sll	$t1, $t0, 2
+	addu	$t1, $a0, $t1
+	s.s	$f4, 0($t1)
+	
+	addi	$t0, $t0, 1
+	j	for
+	
+endfor:
+	mtc1	$a1, $f8
+	cvt.s.w	$f8, $f8
+	div.s	$f0, $f6, $f8
+	jr	$ra
